@@ -1428,3 +1428,25 @@ input,select,textarea{font-size:16px}
 @media (min-width:761px) and (max-width:1100px){
   .hero-art{right:40px}
 }
+
+
+/* Quick questions / payment information */
+.quick-questions{
+  max-width:1120px;
+  margin:0 auto;
+  padding:clamp(42px,7vw,82px) var(--ms-page-gutter);
+}
+.quick-questions-heading{max-width:650px;margin:0 auto 26px;text-align:center}
+.quick-questions-heading h2{margin:8px 0 12px;font-size:clamp(28px,5vw,44px);letter-spacing:.04em}
+.quick-questions-heading h2 span{color:var(--ms-accent,#d75b60)}
+.quick-questions-heading>p:last-child{color:#b9b2bd;line-height:1.7}
+.quick-questions-list{display:grid;gap:11px;max-width:850px;margin:0 auto}
+.quick-questions-list details{
+  padding:17px 20px;
+  border:1px solid #ffffff18;
+  border-radius:12px;
+  background:linear-gradient(135deg,#17131d,#100e15);
+}
+.quick-questions-list summary{cursor:pointer;font-weight:700;color:#f4edf2;line-height:1.5}
+.quick-questions-list details p{margin:12px 0 0;color:#c5bdc8;font-size:14px;line-height:1.75}
+.quick-questions-list a{color:#e5a1a1;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
