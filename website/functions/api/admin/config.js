@@ -48,7 +48,9 @@ export async function onRequestPut({ request, env }) {
   const auth = await requireAdmin(request, env);
   if (auth.response) return auth.response;
   const origin = request.headers.get("Origin");
-  let requestOrigin = "";\n  try { requestOrigin = new URL(request.url).origin; } catch (_) {}\n  if (!origin || origin !== requestOrigin) return json({ error: "Request origin rejected." }, 403);
+  let requestOrigin = "";
+  try { requestOrigin = new URL(request.url).origin; } catch (_) {}
+  if (!origin || origin !== requestOrigin) return json({ error: "Request origin rejected." }, 403);
   const declaredLength = Number(request.headers.get("Content-Length") || 0);
   if (declaredLength > MAX_BODY_BYTES) return json({ error: "The submitted content is too large." }, 413);
   let body;
