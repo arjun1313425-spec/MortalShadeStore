@@ -32,7 +32,8 @@
       ["gameMinigamesTitle","Mini-games title"],["gameMinigamesCopy","Mini-games description","long"],["gameMinigamesTag","Mini-games small tagline"],["gameMinigamesImage","Mini-games image URL","image"]
     ]},
     {title:"Homepage lower sections",fields:[
-      ["recentTitle","Recent buyers heading"],["recentAccent","Recent buyers highlighted word"],["recentIntro","Recent buyers intro","long"],["faqTitle","Quick questions heading"],["faqAccent","Quick questions highlighted word"],["faqIntro","Quick questions intro","long"]
+      ["recentTitle","Recent buyers heading"],["recentAccent","Recent buyers highlighted word"],["recentIntro","Recent buyers intro","long"],["faqTitle","Quick questions heading"],["faqAccent","Quick questions highlighted word"],["faqIntro","Quick questions intro","long"],
+      ["faq1Question","FAQ 1 question"],["faq1Answer","FAQ 1 answer","long"],["faq2Question","FAQ 2 question"],["faq2Answer","FAQ 2 answer","long"],["faq3Question","FAQ 3 question"],["faq3Answer","FAQ 3 answer","long"],["faq4Question","FAQ 4 question"],["faq4Answer","FAQ 4 answer","long"]
     ]},
     {title:"Store and community",fields:[
       ["storeTitle","Store page heading"],["storeAccent","Store highlighted word"],["discordInvite","Discord invite URL"],["footerNote","Footer copyright text"]
@@ -48,6 +49,7 @@
     gamePvpTitle:"PVP",gamePvpCopy:"Sharpen your skills, challenge other players, and prove your combat mastery.",gamePvpTag:"DUEL · TRAIN · DOMINATE",gamePvpImage:"",
     gameMinigamesTitle:"MINI-GAMES",gameMinigamesCopy:"Take a break with quick challenges, fun modes, and friendly competition.",gameMinigamesTag:"PLAY · LAUGH · REPEAT",gameMinigamesImage:"",
     recentTitle:"RECENT",recentAccent:"BUYERS.",recentIntro:"Latest verified purchases from the MortalShade Store.",faqTitle:"QUICK",faqAccent:"QUESTIONS.",faqIntro:"Helpful answers before you purchase from MortalShade.",
+    faq1Question:"How do I purchase a rank or key?",faq1Answer:"Choose your item in the store and add it to your cart. Checkout is currently a preview only, so no payment is collected automatically yet.",faq2Question:"Can I pay using PayPal?",faq2Answer:"PayPal manual payments can be arranged with our staff. Contact the team on Discord to confirm your order and total before sending money.",faq3Question:"What should I include with my payment?",faq3Answer:"Share your Minecraft username, the item you want, and the server it belongs to with staff so they can confirm the order.",faq4Question:"What if I need help with a purchase?",faq4Answer:"Open a support request in our Discord community and include your order details. Never share your account password.",
     storeTitle:"CHOOSE YOUR",storeAccent:"UPGRADE.",discordInvite:"https://discord.gg/FRk5gZ32hZ",footerNote:"MortalShade Network. All rights reserved.",customSections:[]
   };
 
