@@ -1515,3 +1515,23 @@ input,select,textarea{font-size:16px}
   .quick-questions-list details,.quick-questions-list summary::after{transition:none}
   .quick-questions-list details p{animation:none}
 }
+
+
+/* Admin-created homepage sections */
+.ms-custom-section{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  align-items:center;
+  gap:clamp(18px,4vw,42px);
+  max-width:1120px;
+  margin:24px auto;
+  padding:clamp(22px,4vw,42px);
+  border:1px solid #ffffff1c;
+  border-radius:18px;
+  background:radial-gradient(ellipse at 0 0,#8f5bd51b,transparent 65%),linear-gradient(120deg,#17131f,#100e16);
+}
+.ms-custom-section img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:12px}
+.ms-custom-section h2{margin:0 0 12px;color:#f7edf4;font-size:clamp(22px,3vw,34px)}
+.ms-custom-section p{color:#c7bdca;line-height:1.8;white-space:pre-wrap}
+.ms-custom-section .primary-button{display:inline-flex;margin-top:12px}
+@media(max-width:650px){.ms-custom-section{grid-template-columns:1fr;margin:16px;padding:18px}.ms-custom-section img{max-height:220px}}
