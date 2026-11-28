@@ -16,34 +16,39 @@
       <a href="./index.html">← View website</a>
     </header>
     <section class="admin-card" id="admin-gate">
-      <p class="eyebrow">PRIVATE CONTROL ROOM</p>
-      <h1>Admin access</h1>
+      <p class="eyebrow">PRIVATE CONTROL ROOM</p><h1>Admin access</h1>
       <p id="admin-status">Checking your Discord session…</p>
       <a class="admin-button" id="admin-login" href="./index.html" hidden>Return to website and sign in</a>
     </section>
     <section class="admin-workspace" id="admin-workspace" hidden>
-      <div class="welcome-row">
-        <div><p class="eyebrow">MORTALSHADE NETWORK</p><h1>Control panel</h1><p>Signed in as <strong id="admin-user"></strong></p></div>
-        <span class="admin-pill">OWNER ACCESS</span>
-      </div>
+      <div class="welcome-row"><div><p class="eyebrow">MORTALSHADE NETWORK</p><h1>Website control room</h1><p>Signed in as <strong id="admin-user"></strong></p></div><span class="admin-pill">OWNER ACCESS</span></div>
       <nav class="admin-tabs" aria-label="Admin sections">
-        <button class="active" data-panel="products" type="button">Store products</button>
-        <button data-panel="guide" type="button">Setup guide</button>
+        <button class="active" data-panel="site" type="button">Website editor</button>
+        <button data-panel="products" type="button">Store products</button>
+        <button data-panel="guide" type="button">Help</button>
       </nav>
-      <section class="admin-panel" id="panel-products">
-        <div class="panel-heading"><div><p class="eyebrow">STORE MANAGEMENT</p><h2>Product catalogue</h2><p>Change product names, prices, coin amounts, descriptions, categories and artwork paths. Keep each product ID unique.</p></div><span id="save-state" class="save-state">Not saved yet</span></div>
-        <div class="editor-toolbar"><button class="admin-button secondary" id="reload-products" type="button">Reload saved data</button><button class="admin-button" id="save-products" type="button">Save changes</button></div>
-        <label for="products-json">Product catalogue (JSON)</label>
+      <section class="admin-panel" id="panel-site">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE WEBSITE CONTENT</p><h2>Customise your website</h2><p>Edit text, links and image URLs. Save once and the public homepage/store will use the new content on their next refresh.</p></div><span id="site-save-state" class="save-state">Loading…</span></div>
+        <div class="editor-toolbar"><button class="admin-button secondary" id="reload-site" type="button">Reload saved content</button><button class="admin-button" id="save-site" type="button">Publish website changes</button></div>
+        <div id="site-fields" class="site-fields"></div>
+        <div class="custom-sections-head"><div><p class="eyebrow">EXTRA CONTENT</p><h2>Custom sections</h2><p>Add your own announcement, event, image block or information section to the homepage.</p></div><button class="admin-button secondary" id="add-section" type="button">＋ Add section</button></div>
+        <div id="custom-sections" class="custom-sections"></div>
+        <p class="editor-help">Images: paste a public HTTPS image URL or an existing site path such as <code>./assets/server-logo.png</code>. This editor uses image links; direct file uploads need separate Cloudflare image-storage setup. Keep links trusted and public.</p>
+      </section>
+      <section class="admin-panel" id="panel-products" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">STORE MANAGEMENT</p><h2>Product catalogue</h2><p>Change product names, prices, coin amounts, descriptions, categories and artwork paths. Add or remove products by editing the list.</p></div><span id="save-state" class="save-state">Loading…</span></div>
+        <div class="editor-toolbar"><button class="admin-button secondary" id="reload-products" type="button">Reload saved data</button><button class="admin-button" id="save-products" type="button">Save products</button></div>
+        <label for="products-json">Product catalogue</label>
         <textarea id="products-json" spellcheck="false" rows="24" aria-describedby="editor-help"></textarea>
-        <p class="editor-help" id="editor-help">Tip: edit only the values you need. Keep the JSON brackets, commas and quotation marks valid. A saved catalogue is used by the public store after its next reload.</p>
+        <p class="editor-help" id="editor-help">Advanced editor: keep the JSON brackets, commas and quotation marks valid. Artwork uses the <code>art</code> field.</p>
       </section>
       <section class="admin-panel" id="panel-guide" hidden>
-        <p class="eyebrow">IMPORTANT</p><h2>Website setup</h2>
-        <p>The admin API is protected by your Discord account's unique ID. The D1 database must have the admin-content migration applied before saving works.</p>
-        <ol><li>Open Cloudflare → Workers &amp; Pages → your <strong>mortalshade-store</strong> project.</li><li>Open D1 and select the database bound as <strong>DB</strong>.</li><li>If Discord login has not been set up yet, run <code>0001_discord_auth.sql</code> first. Then run <code>0002_admin_content.sql</code>.</li><li>Deploy the latest <strong>main</strong> branch to Pages.</li></ol>
-        <p>Checkout payments, automatic Minecraft delivery, and full homepage layout editing are separate features and are not activated by this first admin panel.</p>
+        <p class="eyebrow">HOW IT WORKS</p><h2>Publishing changes</h2>
+        <ol><li>Choose Website editor or Store products.</li><li>Edit the fields or add a custom section.</li><li>Press the matching Publish/Save button.</li><li>Open the public website and refresh it to see the saved changes.</li></ol>
+        <p>Only the Discord account whose ID is <strong>1227425503384698967</strong> can use this dashboard. Other users cannot save changes.</p>
+        <p>Text, image URLs, homepage custom sections and products are supported. This does not yet edit every CSS/layout detail, upload image files, activate PayPal checkout, or deliver purchases in-game.</p>
       </section>
-      <p class="admin-footnote">Admin changes are saved to the connected database, not to GitHub files.</p>
+      <p class="admin-footnote">Changes are stored in your connected Cloudflare D1 database and read by the public website. They do not rewrite GitHub source files.</p>
     </section>
   </main>
 </body>
