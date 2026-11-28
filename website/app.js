@@ -441,6 +441,7 @@
     if (Array.isArray(config?.products)) products = config.products;
     if (config?.site) applySiteContent(config.site);
     renderProducts();
+    updateServerStatus();
   }).catch(() => renderProducts());
   updateServerStatus();
   loadRecentBuyers();
