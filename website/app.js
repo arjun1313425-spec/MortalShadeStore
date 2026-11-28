@@ -321,7 +321,11 @@
   }
   const year=document.getElementById("year");
   if(year) year.textContent=String(new Date().getFullYear());
-  updateCalculator(); updateCart();\n  fetch("/api/site-config", {cache:"no-store"}).then(response => response.ok ? response.json() : null).then(config => {\n    if (Array.isArray(config?.products)) products = config.products;\n    renderProducts();\n  }).catch(() => renderProducts());
+  updateCalculator(); updateCart();
+  fetch("/api/site-config", {cache:"no-store"}).then(response => response.ok ? response.json() : null).then(config => {
+    if (Array.isArray(config?.products)) products = config.products;
+    renderProducts();
+  }).catch(() => renderProducts());
   updateServerStatus();
   loadRecentBuyers();
   if(document.getElementById("server-status-text")) window.setInterval(updateServerStatus,120000);
