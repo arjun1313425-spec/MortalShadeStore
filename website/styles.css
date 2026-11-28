@@ -1400,3 +1400,13 @@ input,select,textarea{font-size:16px}
     object-position: center;
   }
 }
+
+
+/* Keep the hero emblem vertically aligned beside the headline on desktop.
+   Preserve the scale while retaining the centering offset from the base rule. */
+@media (min-width:761px) and (max-width:1100px){
+  .hero-art{top:43%;transform:translateY(-50%) scale(.86);transform-origin:center right}
+}
+@media (min-width:1600px){
+  .hero-art{top:44%;transform:translateY(-50%) scale(1.18);transform-origin:center right}
+}
