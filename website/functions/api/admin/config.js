@@ -39,7 +39,8 @@ const TEXT_KEYS = new Set([
   "gameLifestealTitle", "gameLifestealCopy", "gameLifestealTag",
   "gameBedwarsTitle", "gameBedwarsCopy", "gameBedwarsTag",
   "gamePvpTitle", "gamePvpCopy", "gamePvpTag",
-  "gameMinigamesTitle", "gameMinigamesCopy", "gameMinigamesTag"
+  "gameMinigamesTitle", "gameMinigamesCopy", "gameMinigamesTag",
+  "faq1Question", "faq1Answer", "faq2Question", "faq2Answer", "faq3Question", "faq3Answer", "faq4Question", "faq4Answer"
 ]);
 const IMAGE_KEYS = new Set(["brandLogo", "heroLogo", "gameSurvivalImage", "gameLifestealImage", "gameBedwarsImage", "gamePvpImage", "gameMinigamesImage"]);
 
@@ -48,6 +49,7 @@ function validSite(site) {
   for (const [key, value] of Object.entries(site)) {
     if (TEXT_KEYS.has(key)) {
       if (typeof value !== "string" || value.length > 2000) return false;
+      if (["homeHeroButtonLink", "discordInvite"].includes(key) && value && !/^(https:\/\/|\.\/|#)/.test(value)) return false;
     } else if (IMAGE_KEYS.has(key)) {
       if (typeof value !== "string" || value.length > 800 || (value && !IMAGE_PREFIXES.some(prefix => value.startsWith(prefix)))) return false;
     } else if (key === "customSections") {
