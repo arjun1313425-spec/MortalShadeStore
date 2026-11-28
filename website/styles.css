@@ -1385,3 +1385,18 @@ input,select,textarea{font-size:16px}
 @media (max-width: 380px) {
   .game-showcase .game-slide { flex-basis: 90% !important; width: 90%; }
 }
+
+
+/* Desktop game-mode artwork: use a clear landscape frame */
+@media (min-width: 761px) {
+  .game-showcase .game-mode-art {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    max-width: none;
+    margin: 18px 0 16px;
+    object-fit: cover;
+    object-position: center;
+  }
+}
