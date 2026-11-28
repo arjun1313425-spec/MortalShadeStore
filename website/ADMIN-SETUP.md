@@ -1,31 +1,43 @@
-# MortalShade Admin Panel Setup
+# MortalShade Admin Panel
 
-The private dashboard is at `/admin.html`. It is restricted server-side to Discord user ID `1227425503384698967`; the browser UI is not the security boundary.
+The private dashboard is at `/admin.html`. Server-side access is restricted to Discord user ID `1227425503384698967`.
 
-## Before first use
+## Required setup
 
-1. Confirm the Cloudflare Pages project is connected to this repository's `main` branch and its project root is `website` with build output `.`.
-2. In Cloudflare Pages, bind the D1 database as `DB`. The database name and ID should match `website/wrangler.toml`.
-3. If Discord login tables have not been created, apply `migrations/0001_discord_auth.sql` to that D1 database.
-4. Apply `migrations/0002_admin_content.sql` to the same D1 database.
-5. Ensure the existing Discord OAuth environment variables and secret are configured as described in `DISCORD-AUTH-SETUP.md`.
+1. Cloudflare Pages must deploy this repository's `main` branch with project root `website` and build output `.`.
+2. Bind the correct D1 database to the Pages project as `DB`.
+3. Apply `migrations/0001_discord_auth.sql` if Discord auth tables are not already present.
+4. Apply `migrations/0002_admin_content.sql` to the same database. It creates the `site_content` table used for both products and site settings.
+5. Configure the Discord OAuth variables and secret from `DISCORD-AUTH-SETUP.md`.
 6. Deploy the latest `main` branch.
 
 ## Sign in
 
-1. Open the public website and press **PLAYER LOGIN**.
-2. Choose **Continue with Discord** and sign in to the Discord account whose ID is allow-listed.
+1. Open the website and choose **PLAYER LOGIN**.
+2. Sign in using the Discord account with the allow-listed ID.
 3. Open `/admin.html` on the same website domain.
 
-The panel checks the authenticated Discord ID on the server for every admin API request. Other signed-in accounts receive HTTP 403.
+Every admin API request checks the authenticated Discord ID on the server. Other signed-in accounts receive HTTP 403.
 
-## What this first version manages
+## What the dashboard can edit
 
-- Store product catalogue: names, server, category, coin amount, INR price, descriptions, artwork paths and optional product flags.
-- Changes are stored in D1 and the public store reads the saved catalogue from `/api/site-config`.
+- Homepage hero heading, intro, button label/link, server address, Bedrock port and small note.
+- Main logo and homepage hero logo image URLs.
+- Game-mode titles, descriptions, taglines and image URLs for Survival, LifeSteal, BedWars, PvP and Mini-Games.
+- Recent Buyers and Quick Questions headings/intros, plus the four FAQ questions and answers.
+- Store page heading, Discord invite and footer text.
+- Add up to 12 custom homepage sections with heading, paragraph, optional image and optional button.
+- Store product catalogue: product IDs, names, server, category, prices, coin amounts, descriptions, artwork paths and optional product flags.
 
-This first version does not yet edit homepage layout/text, FAQ entries, policy pages, payment settings, or game-server delivery. Those require their own safe editing controls and validation; the admin panel does not make payments or Minecraft delivery live.
+Changes are stored in D1 and served by `/api/site-config`. Public pages load them on refresh. The editor accepts public HTTPS image URLs or existing site paths such as `./assets/server-logo.png`.
+
+## Current limitations
+
+- Image files are not uploaded into Cloudflare by this editor. Host an image publicly or add it to the website assets, then paste its URL/path.
+- This version edits supported content fields and adds custom homepage sections; it is not a full drag-and-drop CSS/layout builder.
+- It does not activate PayPal checkout, payment processing, or automatic Minecraft delivery.
+- Policy page content, every navigation label and advanced visual styling are not yet editable from this dashboard.
 
 ## Safety
 
-Never put Discord OAuth client secrets, PayPal secrets, or server delivery tokens in this panel or in browser JavaScript. Keep those in Cloudflare secrets.
+Never put Discord OAuth client secrets, PayPal secrets, or server delivery tokens in this panel or browser JavaScript. Keep secrets in Cloudflare environment secrets.
