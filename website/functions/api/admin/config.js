@@ -2,7 +2,7 @@ import { json, currentUser } from "../../_lib/auth.js";
 
 const ADMIN_DISCORD_ID = "1227425503384698967";
 const MAX_BODY_BYTES = 512 * 1024;
-const IMAGE_PREFIXES = ["./assets/", "https://"];
+const IMAGE_PREFIXES = ["./assets/", "https://", "/media/"];
 
 async function requireAdmin(request, env) {
   if (!env.DB) return { response: json({ error: "Admin database is not configured." }, 503) };
