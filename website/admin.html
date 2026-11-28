@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090812">
+  <title>MortalShade Admin</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./products.js" defer></script>
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-top">
+      <a class="admin-brand" href="./index.html"><span>MS</span><span>MORTALSHADE <small>NETWORK ADMIN</small></span></a>
+      <a href="./index.html">← View website</a>
+    </header>
+    <section class="admin-card" id="admin-gate">
+      <p class="eyebrow">PRIVATE CONTROL ROOM</p>
+      <h1>Admin access</h1>
+      <p id="admin-status">Checking your Discord session…</p>
+      <a class="admin-button" id="admin-login" href="./index.html" hidden>Return to website and sign in</a>
+    </section>
+    <section class="admin-workspace" id="admin-workspace" hidden>
+      <div class="welcome-row">
+        <div><p class="eyebrow">MORTALSHADE NETWORK</p><h1>Control panel</h1><p>Signed in as <strong id="admin-user"></strong></p></div>
+        <span class="admin-pill">OWNER ACCESS</span>
+      </div>
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button class="active" data-panel="products" type="button">Store products</button>
+        <button data-panel="guide" type="button">Setup guide</button>
+      </nav>
+      <section class="admin-panel" id="panel-products">
+        <div class="panel-heading"><div><p class="eyebrow">STORE MANAGEMENT</p><h2>Product catalogue</h2><p>Change product names, prices, coin amounts, descriptions, categories and artwork paths. Keep each product ID unique.</p></div><span id="save-state" class="save-state">Not saved yet</span></div>
+        <div class="editor-toolbar"><button class="admin-button secondary" id="reload-products" type="button">Reload saved data</button><button class="admin-button" id="save-products" type="button">Save changes</button></div>
+        <label for="products-json">Product catalogue (JSON)</label>
+        <textarea id="products-json" spellcheck="false" rows="24" aria-describedby="editor-help"></textarea>
+        <p class="editor-help" id="editor-help">Tip: edit only the values you need. Keep the JSON brackets, commas and quotation marks valid. A saved catalogue is used by the public store after its next reload.</p>
+      </section>
+      <section class="admin-panel" id="panel-guide" hidden>
+        <p class="eyebrow">IMPORTANT</p><h2>Website setup</h2>
+        <p>The admin API is protected by your Discord account's unique ID. The D1 database must have the admin-content migration applied before saving works.</p>
+        <ol><li>Open Cloudflare → Workers &amp; Pages → your <strong>mortalshade-store</strong> project.</li><li>Open D1 and select the database bound as <strong>DB</strong>.</li><li>Run the SQL from <code>website/migrations/0002_admin_content.sql</code>.</li><li>Deploy the latest <strong>main</strong> branch to Pages.</li></ol>
+        <p>Checkout payments, automatic Minecraft delivery, and full homepage layout editing are separate features and are not activated by this first admin panel.</p>
+      </section>
+      <p class="admin-footnote">Admin changes are saved to the connected database, not to GitHub files.</p>
+    </section>
+  </main>
+</body>
+</html>
