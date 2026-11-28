@@ -1320,3 +1320,68 @@ input,select,textarea{font-size:16px}
   .game-slides{grid-auto-columns:minmax(0,42%)}
   .game-mode-art{height:clamp(150px,20vw,190px)}
 }
+
+
+/* Mobile game-mode carousel fix: keep cards wide and text readable */
+@media (max-width: 760px) {
+  .game-showcase .game-slides {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch;
+    gap: 14px !important;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px 18px !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .game-showcase .game-slide {
+    display: flex;
+    flex: 0 0 84% !important;
+    width: 84%;
+    min-width: 0;
+    max-width: 420px;
+    min-height: 0 !important;
+    padding: 18px !important;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+  .game-showcase .game-mode-art {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    flex: 0 0 auto;
+    margin: 14px 0 15px !important;
+    object-fit: cover;
+  }
+  .game-showcase .game-slide h3,
+  .game-showcase .game-slide p,
+  .game-showcase .game-slide-tag {
+    width: 100%;
+    max-width: 100%;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+  }
+  .game-showcase .game-slide h3 {
+    font-size: clamp(18px, 5vw, 22px) !important;
+    line-height: 1.35 !important;
+    letter-spacing: .03em !important;
+  }
+  .game-showcase .game-slide p {
+    font-size: 12px !important;
+    line-height: 1.65 !important;
+  }
+  .game-showcase .game-slide-tag {
+    margin-top: 14px;
+    font-size: 9px !important;
+    line-height: 1.6 !important;
+    letter-spacing: .08em !important;
+  }
+}
+@media (max-width: 380px) {
+  .game-showcase .game-slide { flex-basis: 90% !important; width: 90%; }
+}
