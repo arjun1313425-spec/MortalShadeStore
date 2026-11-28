@@ -31,9 +31,17 @@ Every admin API request checks the authenticated Discord ID on the server. Other
 
 Changes are stored in D1 and served by `/api/site-config`. Public pages load them on refresh. The editor accepts public HTTPS image URLs, existing site paths such as `./assets/server-logo.png`, or direct uploads. Uploads support PNG, JPG, GIF, WebP and AVIF up to 8 MB. Uploaded image files are stored in Cloudflare R2 and served through `/media/<generated-file-name>`.
 
-## Current limitations
+## Enable direct image uploads
 
-- Image files are not uploaded into Cloudflare by this editor. Host an image publicly or add it to the website assets, then paste its URL/path.
+1. In Cloudflare Dashboard, open **R2 Object Storage** and create a bucket named `mortalshade-media` (or choose another name).
+2. Open **Workers & Pages → mortalshadestore → Settings → Bindings**.
+3. Add an **R2 bucket** binding with the variable name `MEDIA` and select the bucket you created.
+4. Save the binding and trigger a new Pages deployment from `main`.
+5. Open `/admin.html`, choose an image in the Website editor and press **Upload image file**. For product artwork, use the uploader in the Store products tab and copy the generated `/media/...` path into the product `art` field.
+
+No public R2 bucket or separate public bucket domain is required; the Pages Function serves uploaded objects from your website domain. Uploads are limited to 8 MB and support PNG, JPG, GIF, WebP and AVIF. SVG uploads are intentionally disabled.
+
+## Current limitations
 - This version edits supported content fields and adds custom homepage sections; it is not a full drag-and-drop CSS/layout builder.
 - It does not activate PayPal checkout, payment processing, or automatic Minecraft delivery.
 - Policy page content, every navigation label and advanced visual styling are not yet editable from this dashboard.
