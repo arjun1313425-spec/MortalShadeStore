@@ -1,4 +1,4 @@
-import { json, currentUser, siteOrigin } from "../../_lib/auth.js";
+import { json, currentUser } from "../../_lib/auth.js";
 
 const ADMIN_DISCORD_ID = "1227425503384698967";
 const MAX_BODY_BYTES = 256 * 1024;
@@ -26,6 +26,7 @@ function validProducts(products) {
     if (!Number.isFinite(Number(p.price)) || Number(p.price) < 0 || Number(p.price) > 10000000) return false;
     if (!Number.isFinite(Number(p.coins)) || Number(p.coins) < 0 || Number(p.coins) > 100000000) return false;
     if (typeof p.description !== "string" || p.description.length > 1200) return false;
+    if (p.art !== undefined && (typeof p.art !== "string" || p.art.length > 300 || (!p.art.startsWith("./assets/") && !p.art.startsWith("https://")))) return false;
     return true;
   });
 }
@@ -47,7 +48,7 @@ export async function onRequestPut({ request, env }) {
   const auth = await requireAdmin(request, env);
   if (auth.response) return auth.response;
   const origin = request.headers.get("Origin");
-  if (!origin || origin !== siteOrigin(env)) return json({ error: "Request origin rejected." }, 403);
+  let requestOrigin = "";\n  try { requestOrigin = new URL(request.url).origin; } catch (_) {}\n  if (!origin || origin !== requestOrigin) return json({ error: "Request origin rejected." }, 403);
   const declaredLength = Number(request.headers.get("Content-Length") || 0);
   if (declaredLength > MAX_BODY_BYTES) return json({ error: "The submitted content is too large." }, 413);
   let body;
