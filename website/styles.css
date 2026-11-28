@@ -1419,3 +1419,12 @@ input,select,textarea{font-size:16px}
 @media (min-width:761px) and (max-width:1100px){
   .hero-art{right:24px}
 }
+
+
+/* Fine-tune: shift the desktop hero emblem a touch further left. */
+@media (min-width:761px){
+  .hero-art{right:calc(10% + 40px)}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .hero-art{right:40px}
+}
