@@ -1,5 +1,5 @@
 (() => {
-  const products = Array.isArray(window.MORTALSHADE_PRODUCTS) ? window.MORTALSHADE_PRODUCTS : [];
+  let products = Array.isArray(window.MORTALSHADE_PRODUCTS) ? window.MORTALSHADE_PRODUCTS : [];
   const grid = document.getElementById("product-grid");
   const categoryTabs = document.getElementById("category-tabs");
   const resultLabel = document.getElementById("result-label");
@@ -321,7 +321,7 @@
   }
   const year=document.getElementById("year");
   if(year) year.textContent=String(new Date().getFullYear());
-  updateCalculator(); updateCart(); renderProducts();
+  updateCalculator(); updateCart();\n  fetch("/api/site-config", {cache:"no-store"}).then(response => response.ok ? response.json() : null).then(config => {\n    if (Array.isArray(config?.products)) products = config.products;\n    renderProducts();\n  }).catch(() => renderProducts());
   updateServerStatus();
   loadRecentBuyers();
   if(document.getElementById("server-status-text")) window.setInterval(updateServerStatus,120000);
