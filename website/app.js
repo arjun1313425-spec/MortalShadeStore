@@ -391,18 +391,22 @@
     setText(".recent-buyers-heading > div > p:not(.eyebrow)", site.recentIntro);
     setHeading("#quick-questions-title", site.faqTitle, site.faqAccent);
     setText(".quick-questions-heading > p:last-child", site.faqIntro);
+    document.querySelectorAll(".quick-questions-list details").forEach((item,index) => {
+      const number = index + 1;
+      if (site["faq" + number + "Question"]) { const summary = item.querySelector("summary"); if (summary) summary.textContent = site["faq" + number + "Question"]; }
+      if (site["faq" + number + "Answer"]) { const answer = item.querySelector("p"); if (answer) answer.textContent = site["faq" + number + "Answer"]; }
+    });
     setHeading(".store-page-hero h1", site.storeTitle, site.storeAccent);
 
     if (site.brandLogo) {
-      setImage(".site-header .brand-mark img", site.brandLogo);
-      setImage(".ms-intro-emblem img", site.brandLogo);
+      document.querySelectorAll(".brand-mark img,.ms-intro-emblem img").forEach(image => { image.src = site.brandLogo; image.hidden = false; });
     }
     if (site.heroLogo) setImage(".hero-server-logo", site.heroLogo);
     if (site.discordInvite) {
       document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(link => { link.href = site.discordInvite; });
     }
     if (site.footerNote) {
-      const footer = document.querySelector(".site-footer > div:last-child span, .site-footer span");
+      const footer = document.querySelector(".site-footer .footer-bottom > span");
       if (footer) {
         const year = footer.querySelector("#year");
         if (year) footer.replaceChildren(document.createTextNode("© "), year, document.createTextNode(" " + site.footerNote));
@@ -411,7 +415,7 @@
     }
     if (Array.isArray(site.customSections)) {
       const footer = document.querySelector(".site-footer");
-      if (footer && document.body.dataset.customSectionsRendered !== "true") {
+      if (footer && document.querySelector(".home-hero") && document.body.dataset.customSectionsRendered !== "true") {
         site.customSections.filter(section => section && section.enabled !== false && (section.title || section.body || section.image)).forEach(section => {
           const block = document.createElement("section");
           block.className = "ms-custom-section";
