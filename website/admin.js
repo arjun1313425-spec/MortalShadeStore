@@ -13,31 +13,29 @@
   const siteSaveButton = document.getElementById("save-site");
   const siteReloadButton = document.getElementById("reload-site");
   const sectionsRoot = document.getElementById("custom-sections");
+  const productUploadInput = document.getElementById("product-art-upload");
+  const productUploadButton = document.getElementById("product-art-upload-button");
+  const productUploadStatus = document.getElementById("product-art-status");
+  const productUploadPath = document.getElementById("product-art-path");
   let currentSite = {};
   let currentProducts = [];
 
   const groups = [
-    {title:"Brand and images",fields:[
-      ["brandLogo","Website logo image URL","image"],["heroLogo","Large homepage hero image URL","image"]
-    ]},
-    {title:"Homepage hero",fields:[
-      ["homeHeroTitle","Main heading — first line"],["homeHeroAccent","Main heading — highlighted line"],["homeHeroCopy","Intro paragraph","long"],["homeHeroButton","Main button text"],["homeHeroButtonLink","Main button link"],["serverIp","Minecraft server address"],["bedrockPort","Bedrock port"],["heroNote","Small note below server address"]
-    ]},
+    {title:"Brand and images",fields:[["brandLogo","Website logo image","image"],["heroLogo","Large homepage hero image","image"]]},
+    {title:"Homepage hero",fields:[["homeHeroTitle","Main heading — first line"],["homeHeroAccent","Main heading — highlighted line"],["homeHeroCopy","Intro paragraph","long"],["homeHeroButton","Main button text"],["homeHeroButtonLink","Main button link"],["serverIp","Minecraft server address"],["bedrockPort","Bedrock port"],["heroNote","Small note below server address"]]},
     {title:"Game modes",fields:[
       ["gameHeading","Game section heading"],["gameAccent","Highlighted heading word"],["gameIntro","Game section intro","long"],
-      ["gameSurvivalTitle","Survival title"],["gameSurvivalCopy","Survival description","long"],["gameSurvivalTag","Survival small tagline"],["gameSurvivalImage","Survival image URL","image"],
-      ["gameLifestealTitle","LifeSteal title"],["gameLifestealCopy","LifeSteal description","long"],["gameLifestealTag","LifeSteal small tagline"],["gameLifestealImage","LifeSteal image URL","image"],
-      ["gameBedwarsTitle","BedWars title"],["gameBedwarsCopy","BedWars description","long"],["gameBedwarsTag","BedWars small tagline"],["gameBedwarsImage","BedWars image URL","image"],
-      ["gamePvpTitle","PvP title"],["gamePvpCopy","PvP description","long"],["gamePvpTag","PvP small tagline"],["gamePvpImage","PvP image URL","image"],
-      ["gameMinigamesTitle","Mini-games title"],["gameMinigamesCopy","Mini-games description","long"],["gameMinigamesTag","Mini-games small tagline"],["gameMinigamesImage","Mini-games image URL","image"]
+      ["gameSurvivalTitle","Survival title"],["gameSurvivalCopy","Survival description","long"],["gameSurvivalTag","Survival small tagline"],["gameSurvivalImage","Survival image","image"],
+      ["gameLifestealTitle","LifeSteal title"],["gameLifestealCopy","LifeSteal description","long"],["gameLifestealTag","LifeSteal small tagline"],["gameLifestealImage","LifeSteal image","image"],
+      ["gameBedwarsTitle","BedWars title"],["gameBedwarsCopy","BedWars description","long"],["gameBedwarsTag","BedWars small tagline"],["gameBedwarsImage","BedWars image","image"],
+      ["gamePvpTitle","PvP title"],["gamePvpCopy","PvP description","long"],["gamePvpTag","PvP small tagline"],["gamePvpImage","PvP image","image"],
+      ["gameMinigamesTitle","Mini-games title"],["gameMinigamesCopy","Mini-games description","long"],["gameMinigamesTag","Mini-games small tagline"],["gameMinigamesImage","Mini-games image","image"]
     ]},
     {title:"Homepage lower sections",fields:[
       ["recentTitle","Recent buyers heading"],["recentAccent","Recent buyers highlighted word"],["recentIntro","Recent buyers intro","long"],["faqTitle","Quick questions heading"],["faqAccent","Quick questions highlighted word"],["faqIntro","Quick questions intro","long"],
       ["faq1Question","FAQ 1 question"],["faq1Answer","FAQ 1 answer","long"],["faq2Question","FAQ 2 question"],["faq2Answer","FAQ 2 answer","long"],["faq3Question","FAQ 3 question"],["faq3Answer","FAQ 3 answer","long"],["faq4Question","FAQ 4 question"],["faq4Answer","FAQ 4 answer","long"]
     ]},
-    {title:"Store and community",fields:[
-      ["storeTitle","Store page heading"],["storeAccent","Store highlighted word"],["discordInvite","Discord invite URL"],["footerNote","Footer copyright text"]
-    ]}
+    {title:"Store and community",fields:[["storeTitle","Store page heading"],["storeAccent","Store highlighted word"],["discordInvite","Discord invite URL"],["footerNote","Footer copyright text"]]}
   ];
 
   const defaults = {
@@ -53,126 +51,129 @@
     storeTitle:"CHOOSE YOUR",storeAccent:"UPGRADE.",discordInvite:"https://discord.gg/FRk5gZ32hZ",footerNote:"MortalShade Network. All rights reserved.",customSections:[]
   };
 
-  function showGate(message, needsLogin = false) {
-    status.textContent = message;
-    if (login) login.hidden = !needsLogin;
+  function showGate(message, needsLogin = false) { status.textContent = message; if (login) login.hidden = !needsLogin; }
+  function setProductEditor(products) { currentProducts = products; editor.value = JSON.stringify(products, null, 2); saveState.textContent = "Loaded"; }
+  function markSiteDirty(){ siteSaveState.textContent = "Unsaved changes"; }
+
+  async function uploadImage(file, statusElement) {
+    if (!file) return null;
+    if (!/^image\/(png|jpeg|gif|webp|avif)$/.test(file.type)) { statusElement.textContent = "Use PNG, JPG, GIF, WebP or AVIF."; return null; }
+    if (file.size > 8 * 1024 * 1024) { statusElement.textContent = "Image must be 8 MB or smaller."; return null; }
+    statusElement.textContent = "Uploading image…";
+    const form = new FormData(); form.append("file", file);
+    try {
+      const response = await fetch("/api/admin/upload", {method:"POST",credentials:"same-origin",body:form});
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Upload failed");
+      statusElement.textContent = "Uploaded successfully";
+      return data.path;
+    } catch(error) { statusElement.textContent = error.message || "Upload failed"; return null; }
   }
-  function setProductEditor(products) {
-    currentProducts = products;
-    editor.value = JSON.stringify(products, null, 2);
-    saveState.textContent = "Loaded";
-  }
-  function fieldControl(key, label, type, value) {
-    const wrap = document.createElement("label");
-    wrap.className = "site-field";
-    const caption = document.createElement("span");
-    caption.textContent = label;
+
+  function fieldControl(key,label,type,value) {
+    const wrap=document.createElement("label"); wrap.className="site-field";
+    const caption=document.createElement("span"); caption.textContent=label;
     let control;
-    if (type === "long") { control = document.createElement("textarea"); control.rows = 3; }
-    else { control = document.createElement("input"); control.type = "text"; }
-    control.dataset.siteKey = key;
-    control.value = value ?? "";
-    control.placeholder = type === "image" ? "https://... or ./assets/..." : "Enter " + label.toLowerCase();
-    wrap.append(caption, control);
-    if (type === "image") {
-      const hint = document.createElement("small"); hint.textContent = "Public image URL or existing website asset path"; wrap.append(hint);
+    if(type==="long"){control=document.createElement("textarea");control.rows=3;}
+    else{control=document.createElement("input");control.type="text";}
+    control.dataset.siteKey=key;control.value=value??"";
+    control.placeholder=type==="image"?"Upload an image or paste a URL": "Enter "+label.toLowerCase();
+    wrap.append(caption,control);
+    if(type==="image"){
+      const preview=document.createElement("img");preview.className="upload-preview";preview.alt=label+" preview";preview.hidden=!control.value; if(control.value)preview.src=control.value;
+      const picker=document.createElement("input");picker.type="file";picker.accept="image/png,image/jpeg,image/gif,image/webp,image/avif";picker.className="image-file-input";picker.setAttribute("aria-label","Choose "+label+" file");
+      const uploadButton=document.createElement("button");uploadButton.type="button";uploadButton.className="admin-button secondary upload-button";uploadButton.textContent="Upload image file";
+      const uploadStatus=document.createElement("small");uploadStatus.className="upload-status";uploadStatus.textContent="PNG, JPG, GIF, WebP or AVIF · max 8 MB";
+      uploadButton.addEventListener("click",async()=>{if(!picker.files?.[0]){uploadStatus.textContent="Choose an image file first.";return;}uploadButton.disabled=true;const path=await uploadImage(picker.files[0],uploadStatus);if(path){control.value=path;preview.src=path;preview.hidden=false;control.dispatchEvent(new Event("input",{bubbles:true}));picker.value="";}uploadButton.disabled=false;});
+      control.addEventListener("input",()=>{if(control.value){preview.src=control.value;preview.hidden=false;}else preview.hidden=true;});
+      wrap.append(picker,uploadButton,uploadStatus,preview);
     }
     return wrap;
   }
-  function renderSiteFields(site) {
+
+  function renderSiteFields(site){
     siteFields.replaceChildren();
-    groups.forEach(group => {
-      const section = document.createElement("section"); section.className = "site-field-group";
-      const heading = document.createElement("h3"); heading.textContent = group.title; section.append(heading);
-      const grid = document.createElement("div"); grid.className = "site-field-grid";
-      group.fields.forEach(([key,label,type]) => grid.append(fieldControl(key,label,type,site[key] ?? defaults[key] ?? "")));
-      section.append(grid); siteFields.append(section);
-    });
+    groups.forEach(group=>{const section=document.createElement("section");section.className="site-field-group";const heading=document.createElement("h3");heading.textContent=group.title;section.append(heading);const grid=document.createElement("div");grid.className="site-field-grid";group.fields.forEach(([key,label,type])=>grid.append(fieldControl(key,label,type,site[key]??defaults[key]??"")));section.append(grid);siteFields.append(section);});
   }
-  function renderSections(sections) {
+  function renderSections(sections){
     sectionsRoot.replaceChildren();
-    (sections || []).forEach((section,index) => {
-      const card = document.createElement("article"); card.className = "custom-section-card";
-      const top = document.createElement("div"); top.className = "custom-section-top";
-      const title = document.createElement("strong"); title.textContent = "Custom section " + (index + 1);
-      const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-button danger"; remove.textContent = "Remove";
-      remove.addEventListener("click", () => { currentSite.customSections.splice(index,1); renderSections(currentSite.customSections); markSiteDirty(); });
+    (sections||[]).forEach((section,index)=>{
+      const card=document.createElement("article");card.className="custom-section-card";
+      const top=document.createElement("div");top.className="custom-section-top";
+      const title=document.createElement("strong");title.textContent="Custom section "+(index+1);
+      const remove=document.createElement("button");remove.type="button";remove.className="admin-button danger";remove.textContent="Remove";
+      remove.addEventListener("click",()=>{currentSite.customSections.splice(index,1);renderSections(currentSite.customSections);markSiteDirty();});
       top.append(title,remove);
-      const fields = document.createElement("div"); fields.className = "site-field-grid";
-      const make = (key,label,type="text") => fieldControl(key,label,type,section[key] || "");
-      fields.append(make("title","Section heading"),make("body","Paragraph text","long"),make("image","Image URL","image"),make("buttonLabel","Optional button label"),make("buttonUrl","Optional button link"));
-      const enabledLabel = document.createElement("label"); enabledLabel.className = "section-enabled";
-      const enabled = document.createElement("input"); enabled.type = "checkbox"; enabled.checked = section.enabled !== false; enabled.dataset.sectionEnabled = "true";
-      enabledLabel.append(enabled,document.createTextNode("Show this section on homepage")); fields.append(enabledLabel);
-      card.append(top,fields); sectionsRoot.append(card);
+      const fields=document.createElement("div");fields.className="site-field-grid";
+      const make=(key,label,type="text")=>fieldControl(key,label,type,section[key]||"");
+      fields.append(make("title","Section heading"),make("body","Paragraph text","long"),make("image","Section image","image"),make("buttonLabel","Optional button label"),make("buttonUrl","Optional button link"));
+      const enabledLabel=document.createElement("label");enabledLabel.className="section-enabled";const enabled=document.createElement("input");enabled.type="checkbox";enabled.checked=section.enabled!==false;enabled.dataset.sectionEnabled="true";enabledLabel.append(enabled,document.createTextNode("Show this section on homepage"));fields.append(enabledLabel);
+      card.append(top,fields);sectionsRoot.append(card);
     });
   }
-  function markSiteDirty(){ siteSaveState.textContent = "Unsaved changes"; }
-  function collectSite() {
-    const site = {...currentSite};
-    siteFields.querySelectorAll("[data-site-key]").forEach(control => { site[control.dataset.siteKey] = control.value.trim(); });
-    site.customSections = Array.from(sectionsRoot.querySelectorAll(".custom-section-card")).map(card => {
-      const values = {};
-      card.querySelectorAll("[data-site-key]").forEach(control => { values[control.dataset.siteKey] = control.value.trim(); });
-      values.enabled = card.querySelector("[data-section-enabled]")?.checked !== false;
+
+  function collectSite(){
+    const site={...currentSite};
+    siteFields.querySelectorAll("[data-site-key]").forEach(control=>{site[control.dataset.siteKey]=control.value.trim();});
+    site.customSections=Array.from(sectionsRoot.querySelectorAll(".custom-section-card")).map(card=>{
+      const values={};card.querySelectorAll("[data-site-key]").forEach(control=>{values[control.dataset.siteKey]=control.value.trim();});
+      values.enabled=card.querySelector("[data-section-enabled]")?.checked!==false;
       return {title:values.title||"",body:values.body||"",image:values.image||"",buttonLabel:values.buttonLabel||"",buttonUrl:values.buttonUrl||"",enabled:values.enabled};
     });
     return site;
   }
-  async function loadAdmin() {
-    try {
-      const response = await fetch("/api/admin/config", {credentials:"same-origin",cache:"no-store"});
-      const data = await response.json().catch(() => ({}));
-      if (response.status === 401) { showGate("Sign in with your Discord account on the main website, then return here.",true); return; }
-      if (response.status === 403) { showGate("Access denied. This panel is reserved for the configured MortalShade owner Discord ID."); return; }
-      if (!response.ok) { showGate(data.error || "Admin service is not ready. Check the database setup guide."); return; }
-      userLabel.textContent = "Discord ID: 1227425503384698967";
-      gate.hidden = true; workspace.hidden = false;
-      const products = Array.isArray(data.products) ? data.products : (Array.isArray(window.MORTALSHADE_PRODUCTS) ? window.MORTALSHADE_PRODUCTS : []);
-      setProductEditor(products);
-      currentSite = {...defaults,...(data.site || {})};
-      renderSiteFields(currentSite); renderSections(currentSite.customSections);
-      siteSaveState.textContent = data.site ? "Saved content loaded" : "Using website defaults";
-    } catch (_) { showGate("Could not connect to the admin service. Check that the latest Cloudflare Pages deployment is active."); }
+
+  async function loadAdmin(){
+    try{
+      const response=await fetch("/api/admin/config",{credentials:"same-origin",cache:"no-store"});const data=await response.json().catch(()=>({}));
+      if(response.status===401){showGate("Sign in with your Discord account on the main website, then return here.",true);return;}
+      if(response.status===403){showGate("Access denied. This panel is reserved for the configured MortalShade owner Discord ID.");return;}
+      if(!response.ok){showGate(data.error||"Admin service is not ready. Check the database setup guide.");return;}
+      userLabel.textContent="Discord ID: 1227425503384698967";gate.hidden=true;workspace.hidden=false;
+      const products=Array.isArray(data.products)?data.products:(Array.isArray(window.MORTALSHADE_PRODUCTS)?window.MORTALSHADE_PRODUCTS:[]);
+      setProductEditor(products);currentSite={...defaults,...(data.site||{})};renderSiteFields(currentSite);renderSections(currentSite.customSections);
+      siteSaveState.textContent=data.site?"Saved content loaded":"Using website defaults";
+    }catch(_){showGate("Could not connect to the admin service. Check that the latest Cloudflare Pages deployment is active.");}
   }
-  async function saveProducts() {
-    let products;
-    try { products = JSON.parse(editor.value); } catch (_) { saveState.textContent = "Invalid JSON — fix the syntax"; return; }
-    if (!Array.isArray(products)) { saveState.textContent = "The top-level value must be an array"; return; }
-    saveButton.disabled = true; saveState.textContent = "Saving…";
-    try {
-      const response = await fetch("/api/admin/config",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({products})});
-      const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Save failed");
-      setProductEditor(products); saveState.textContent = "Saved successfully";
-    } catch(error) { saveState.textContent = error.message || "Could not save"; }
-    finally { saveButton.disabled = false; }
+
+  async function saveProducts(){
+    let products;try{products=JSON.parse(editor.value);}catch(_){saveState.textContent="Invalid JSON — fix the syntax";return;}
+    if(!Array.isArray(products)){saveState.textContent="The top-level value must be an array";return;}
+    saveButton.disabled=true;saveState.textContent="Saving…";
+    try{const response=await fetch("/api/admin/config",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({products})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Save failed");setProductEditor(products);saveState.textContent="Saved successfully";}
+    catch(error){saveState.textContent=error.message||"Could not save";}finally{saveButton.disabled=false;}
   }
-  async function saveSite() {
-    const site = collectSite(); siteSaveButton.disabled = true; siteSaveState.textContent = "Publishing…";
-    try {
-      const response = await fetch("/api/admin/config",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({site})});
-      const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Publish failed");
-      currentSite = site; siteSaveState.textContent = "Published successfully";
-    } catch(error) { siteSaveState.textContent = error.message || "Could not publish"; }
-    finally { siteSaveButton.disabled = false; }
+  async function saveSite(){
+    const site=collectSite();siteSaveButton.disabled=true;siteSaveState.textContent="Publishing…";
+    try{const response=await fetch("/api/admin/config",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({site})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Publish failed");currentSite=site;siteSaveState.textContent="Published successfully";}
+    catch(error){siteSaveState.textContent=error.message||"Could not publish";}finally{siteSaveButton.disabled=false;}
   }
-  document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click",() => {
-    document.querySelectorAll("[data-panel]").forEach(tab => tab.classList.toggle("active",tab===button));
-    document.querySelectorAll(".admin-panel").forEach(panel => {panel.hidden = panel.id !== "panel-" + button.dataset.panel;});
+
+  async function uploadProductArtwork(){
+    const file=productUploadInput?.files?.[0];if(!file){productUploadStatus.textContent="Choose an image file first.";return;}
+    productUploadButton.disabled=true;const path=await uploadImage(file,productUploadStatus);
+    if(path){productUploadPath.value=path;productUploadPath.hidden=false;productUploadPath.select();productUploadStatus.textContent="Uploaded. Copy this path into the product's art field in the JSON editor.";}
+    productUploadButton.disabled=false;
+  }
+
+  document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-panel]").forEach(tab=>tab.classList.toggle("active",tab===button));
+    document.querySelectorAll(".admin-panel").forEach(panel=>{panel.hidden=panel.id!=="panel-"+button.dataset.panel;});
   }));
-  if (saveButton) saveButton.addEventListener("click",saveProducts);
-  if (reloadButton) reloadButton.addEventListener("click",loadAdmin);
-  if (siteSaveButton) siteSaveButton.addEventListener("click",saveSite);
-  if (siteReloadButton) siteReloadButton.addEventListener("click",loadAdmin);
-  if (editor) editor.addEventListener("input",() => {saveState.textContent="Unsaved changes";});
-  if (siteFields) siteFields.addEventListener("input",markSiteDirty);
-  if (sectionsRoot) sectionsRoot.addEventListener("input",markSiteDirty);
-  const addSection = document.getElementById("add-section");
-  if (addSection) addSection.addEventListener("click",() => {
-    currentSite.customSections = currentSite.customSections || [];
-    if (currentSite.customSections.length >= 12) { siteSaveState.textContent = "Maximum 12 custom sections"; return; }
+  if(saveButton)saveButton.addEventListener("click",saveProducts);
+  if(reloadButton)reloadButton.addEventListener("click",loadAdmin);
+  if(siteSaveButton)siteSaveButton.addEventListener("click",saveSite);
+  if(siteReloadButton)siteReloadButton.addEventListener("click",loadAdmin);
+  if(editor)editor.addEventListener("input",()=>{saveState.textContent="Unsaved changes";});
+  if(siteFields)siteFields.addEventListener("input",markSiteDirty);
+  if(sectionsRoot)sectionsRoot.addEventListener("input",markSiteDirty);
+  if(productUploadButton)productUploadButton.addEventListener("click",uploadProductArtwork);
+  const addSection=document.getElementById("add-section");
+  if(addSection)addSection.addEventListener("click",()=>{
+    currentSite.customSections=currentSite.customSections||[];
+    if(currentSite.customSections.length>=12){siteSaveState.textContent="Maximum 12 custom sections";return;}
     currentSite.customSections.push({title:"New section",body:"Write your announcement or information here.",image:"",buttonLabel:"",buttonUrl:"",enabled:true});
-    renderSections(currentSite.customSections); markSiteDirty();
+    renderSections(currentSite.customSections);markSiteDirty();
   });
   loadAdmin();
 })();
