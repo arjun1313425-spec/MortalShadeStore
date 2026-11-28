@@ -27,9 +27,9 @@ Every admin API request checks the authenticated Discord ID on the server. Other
 - Recent Buyers and Quick Questions headings/intros, plus the four FAQ questions and answers.
 - Store page heading, Discord invite and footer text.
 - Add up to 12 custom homepage sections with heading, paragraph, optional image and optional button.
-- Store product catalogue: product IDs, names, server, category, prices, coin amounts, descriptions, artwork paths and optional product flags.
+- Store product catalogue: product IDs, names, server, category, prices, coin amounts, descriptions, artwork paths and optional product flags. Use the Product artwork uploader to upload an image, then copy its generated `/media/...` path into the product `art` field.
 
-Changes are stored in D1 and served by `/api/site-config`. Public pages load them on refresh. The editor accepts public HTTPS image URLs or existing site paths such as `./assets/server-logo.png`.
+Changes are stored in D1 and served by `/api/site-config`. Public pages load them on refresh. The editor accepts public HTTPS image URLs, existing site paths such as `./assets/server-logo.png`, or direct uploads. Uploads support PNG, JPG, GIF, WebP and AVIF up to 8 MB. Uploaded image files are stored in Cloudflare R2 and served through `/media/<generated-file-name>`.
 
 ## Current limitations
 
