@@ -14,8 +14,8 @@
   const closeDetails = document.getElementById("close-product-details");
   if (closeDetails && detailsDialog) closeDetails.addEventListener("click", () => detailsDialog.close());
   const COINS_PER_INR = 5;
-  const SERVER_HOST = "play.mortalshade.fun";
-  const BEDROCK_PORT = 19135;
+  let SERVER_HOST = "play.mortalshade.fun";
+  let BEDROCK_PORT = 19135;
   const labels = {
     "all-items": "All Items",
     "lifesteal-ranks": "LifeSteal Ranks",
@@ -322,8 +322,120 @@
   const year=document.getElementById("year");
   if(year) year.textContent=String(new Date().getFullYear());
   updateCalculator(); updateCart();
+  function applySiteContent(site) {
+    if (!site || typeof site !== "object") return;
+    const setText = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (element && typeof value === "string" && value) element.textContent = value;
+    };
+    const setHeading = (selector, first, accent) => {
+      const element = document.querySelector(selector);
+      if (!element || (!first && !accent)) return;
+      const highlight = document.createElement("span");
+      highlight.textContent = accent || "";
+      element.replaceChildren(document.createTextNode((first || "") + " "), highlight);
+    };
+    const setImage = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (element && typeof value === "string" && value) {
+        element.src = value;
+        element.hidden = false;
+      }
+    };
+
+    setHeading(".home-hero .hero-content h1", site.homeHeroTitle, site.homeHeroAccent);
+    setText(".home-hero .hero-copy", site.homeHeroCopy);
+    const heroButton = document.querySelector(".home-hero .hero-content > .primary-button");
+    if (heroButton) {
+      const arrow = heroButton.querySelector("span");
+      heroButton.textContent = site.homeHeroButton || "EXPLORE THE STORE ";
+      if (arrow) { arrow.textContent = "↗"; heroButton.append(arrow); }
+      if (site.homeHeroButtonLink) heroButton.href = site.homeHeroButtonLink;
+    }
+    setText(".home-hero .hero-note", site.heroNote);
+    if (site.serverIp) {
+      SERVER_HOST = site.serverIp;
+      document.querySelectorAll(".ip-copy > span,.store-server-row strong").forEach(el => { el.textContent = site.serverIp; });
+      const copy = document.getElementById("copy-server-ip");
+      if (copy) copy.dataset.copy = site.serverIp;
+      document.querySelectorAll(".store-copy-ip").forEach(button => {
+        const bedrock = button.closest(".bedrock-server-row");
+        button.dataset.copy = site.serverIp + (bedrock ? ":" + (site.bedrockPort || BEDROCK_PORT) : "");
+      });
+    }
+    if (site.bedrockPort) {
+      BEDROCK_PORT = Number(site.bedrockPort) || BEDROCK_PORT;
+      const bedrockHint = document.querySelector(".bedrock-server-row > small");
+      if (bedrockHint) bedrockHint.textContent = "PORT: " + site.bedrockPort;
+      const copy = document.querySelector(".bedrock-server-row .store-copy-ip");
+      if (copy) copy.dataset.copy = SERVER_HOST + ":" + site.bedrockPort;
+    }
+    setHeading(".game-showcase-heading h2", site.gameHeading, site.gameAccent);
+    setText(".game-showcase-heading > div > p:last-child", site.gameIntro);
+    const gameModes = [
+      ["Survival","gameSurvivalTitle","gameSurvivalCopy","gameSurvivalTag","gameSurvivalImage"],
+      ["Lifesteal","gameLifestealTitle","gameLifestealCopy","gameLifestealTag","gameLifestealImage"],
+      ["Bedwars","gameBedwarsTitle","gameBedwarsCopy","gameBedwarsTag","gameBedwarsImage"],
+      ["Pvp","gamePvpTitle","gamePvpCopy","gamePvpTag","gamePvpImage"],
+      ["Minigames","gameMinigamesTitle","gameMinigamesCopy","gameMinigamesTag","gameMinigamesImage"]
+    ];
+    gameModes.forEach(([slug,titleKey,copyKey,tagKey,imageKey]) => {
+      const card = document.querySelector(".game-" + slug.toLowerCase());
+      if (!card) return;
+      if (site[titleKey]) setText(".game-" + slug.toLowerCase() + " h3", site[titleKey]);
+      if (site[copyKey]) setText(".game-" + slug.toLowerCase() + " p", site[copyKey]);
+      if (site[tagKey]) setText(".game-" + slug.toLowerCase() + " .game-slide-tag", site[tagKey]);
+      if (site[imageKey]) setImage(".game-" + slug.toLowerCase() + " .game-mode-art", site[imageKey]);
+    });
+    setHeading("#recent-buyers-title", site.recentTitle, site.recentAccent);
+    setText(".recent-buyers-heading > div > p:not(.eyebrow)", site.recentIntro);
+    setHeading("#quick-questions-title", site.faqTitle, site.faqAccent);
+    setText(".quick-questions-heading > p:last-child", site.faqIntro);
+    setHeading(".store-page-hero h1", site.storeTitle, site.storeAccent);
+
+    if (site.brandLogo) {
+      setImage(".site-header .brand-mark img", site.brandLogo);
+      setImage(".ms-intro-emblem img", site.brandLogo);
+    }
+    if (site.heroLogo) setImage(".hero-server-logo", site.heroLogo);
+    if (site.discordInvite) {
+      document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(link => { link.href = site.discordInvite; });
+    }
+    if (site.footerNote) {
+      const footer = document.querySelector(".site-footer > div:last-child span, .site-footer span");
+      if (footer) {
+        const year = footer.querySelector("#year");
+        if (year) footer.replaceChildren(document.createTextNode("© "), year, document.createTextNode(" " + site.footerNote));
+        else footer.textContent = site.footerNote;
+      }
+    }
+    if (Array.isArray(site.customSections)) {
+      const footer = document.querySelector(".site-footer");
+      if (footer && document.body.dataset.customSectionsRendered !== "true") {
+        site.customSections.filter(section => section && section.enabled !== false && (section.title || section.body || section.image)).forEach(section => {
+          const block = document.createElement("section");
+          block.className = "ms-custom-section";
+          if (section.image) {
+            const image = document.createElement("img");
+            image.src = section.image; image.alt = section.title || "MortalShade announcement image"; image.loading = "lazy";
+            block.append(image);
+          }
+          const content = document.createElement("div");
+          if (section.title) { const heading = document.createElement("h2"); heading.textContent = section.title; content.append(heading); }
+          if (section.body) { const paragraph = document.createElement("p"); paragraph.textContent = section.body; content.append(paragraph); }
+          if (section.buttonLabel && section.buttonUrl) {
+            const link = document.createElement("a"); link.className = "primary-button"; link.href = section.buttonUrl; link.textContent = section.buttonLabel; content.append(link);
+          }
+          block.append(content); footer.parentNode.insertBefore(block, footer);
+        });
+        document.body.dataset.customSectionsRendered = "true";
+      }
+    }
+  }
+
   fetch("/api/site-config", {cache:"no-store"}).then(response => response.ok ? response.json() : null).then(config => {
     if (Array.isArray(config?.products)) products = config.products;
+    if (config?.site) applySiteContent(config.site);
     renderProducts();
   }).catch(() => renderProducts());
   updateServerStatus();
