@@ -28,16 +28,17 @@
         <button data-panel="guide" type="button">Help</button>
       </nav>
       <section class="admin-panel" id="panel-site">
-        <div class="panel-heading"><div><p class="eyebrow">LIVE WEBSITE CONTENT</p><h2>Customise your website</h2><p>Edit text, links and image URLs. Save once and the public homepage/store will use the new content on their next refresh.</p></div><span id="site-save-state" class="save-state">Loading…</span></div>
+        <div class="panel-heading"><div><p class="eyebrow">LIVE WEBSITE CONTENT</p><h2>Customise your website</h2><p>Edit text, links and images. Upload image files directly or paste an image URL, then publish to the public website.</p></div><span id="site-save-state" class="save-state">Loading…</span></div>
         <div class="editor-toolbar"><button class="admin-button secondary" id="reload-site" type="button">Reload saved content</button><button class="admin-button" id="save-site" type="button">Publish website changes</button></div>
         <div id="site-fields" class="site-fields"></div>
         <div class="custom-sections-head"><div><p class="eyebrow">EXTRA CONTENT</p><h2>Custom sections</h2><p>Add your own announcement, event, image block or information section to the homepage.</p></div><button class="admin-button secondary" id="add-section" type="button">＋ Add section</button></div>
         <div id="custom-sections" class="custom-sections"></div>
-        <p class="editor-help">Images: paste a public HTTPS image URL or an existing site path such as <code>./assets/server-logo.png</code>. This editor uses image links; direct file uploads need separate Cloudflare image-storage setup. Keep links trusted and public.</p>
+        <p class="editor-help">Upload PNG, JPG, GIF, WebP or AVIF images up to 8 MB. Uploaded files are stored in your private Cloudflare R2 bucket and served by your website. You can also paste a public HTTPS URL or existing site asset path.</p>
       </section>
       <section class="admin-panel" id="panel-products" hidden>
         <div class="panel-heading"><div><p class="eyebrow">STORE MANAGEMENT</p><h2>Product catalogue</h2><p>Change product names, prices, coin amounts, descriptions, categories and artwork paths. Add or remove products by editing the list.</p></div><span id="save-state" class="save-state">Loading…</span></div>
         <div class="editor-toolbar"><button class="admin-button secondary" id="reload-products" type="button">Reload saved data</button><button class="admin-button" id="save-products" type="button">Save products</button></div>
+        <div class="product-upload-tool"><label>Upload product artwork file<input id="product-art-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif"></label><button class="admin-button secondary" id="product-art-upload-button" type="button">Upload artwork</button><small id="product-art-status">Choose an image up to 8 MB. Copy the returned path into that product’s <code>art</code> field.</small><input id="product-art-path" type="text" readonly hidden aria-label="Uploaded product artwork path"></div>
         <label for="products-json">Product catalogue</label>
         <textarea id="products-json" spellcheck="false" rows="24" aria-describedby="editor-help"></textarea>
         <p class="editor-help" id="editor-help">Advanced editor: keep the JSON brackets, commas and quotation marks valid. Artwork uses the <code>art</code> field.</p>
@@ -46,7 +47,7 @@
         <p class="eyebrow">HOW IT WORKS</p><h2>Publishing changes</h2>
         <ol><li>Choose Website editor or Store products.</li><li>Edit the fields or add a custom section.</li><li>Press the matching Publish/Save button.</li><li>Open the public website and refresh it to see the saved changes.</li></ol>
         <p>Only the Discord account whose ID is <strong>1227425503384698967</strong> can use this dashboard. Other users cannot save changes.</p>
-        <p>Text, image URLs, homepage custom sections and products are supported. This does not yet edit every CSS/layout detail, upload image files, activate PayPal checkout, or deliver purchases in-game.</p>
+        <p>Text, uploaded images, homepage custom sections and products are supported. This does not yet edit every CSS/layout detail, activate PayPal checkout, or deliver purchases in-game.</p>
       </section>
       <p class="admin-footnote">Changes are stored in your connected Cloudflare D1 database and read by the public website. They do not rewrite GitHub source files.</p>
     </section>
