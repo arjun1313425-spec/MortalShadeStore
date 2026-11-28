@@ -40,7 +40,7 @@
       <section class="admin-panel" id="panel-guide" hidden>
         <p class="eyebrow">IMPORTANT</p><h2>Website setup</h2>
         <p>The admin API is protected by your Discord account's unique ID. The D1 database must have the admin-content migration applied before saving works.</p>
-        <ol><li>Open Cloudflare → Workers &amp; Pages → your <strong>mortalshade-store</strong> project.</li><li>Open D1 and select the database bound as <strong>DB</strong>.</li><li>Run the SQL from <code>website/migrations/0002_admin_content.sql</code>.</li><li>Deploy the latest <strong>main</strong> branch to Pages.</li></ol>
+        <ol><li>Open Cloudflare → Workers &amp; Pages → your <strong>mortalshade-store</strong> project.</li><li>Open D1 and select the database bound as <strong>DB</strong>.</li><li>If Discord login has not been set up yet, run <code>0001_discord_auth.sql</code> first. Then run <code>0002_admin_content.sql</code>.</li><li>Deploy the latest <strong>main</strong> branch to Pages.</li></ol>
         <p>Checkout payments, automatic Minecraft delivery, and full homepage layout editing are separate features and are not activated by this first admin panel.</p>
       </section>
       <p class="admin-footnote">Admin changes are saved to the connected database, not to GitHub files.</p>
