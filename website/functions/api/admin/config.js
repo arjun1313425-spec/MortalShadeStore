@@ -47,6 +47,7 @@ const IMAGE_KEYS = new Set(["brandLogo", "heroLogo", "gameSurvivalImage", "gameL
 
 function validSite(site) {
   if (!site || typeof site !== "object" || Array.isArray(site)) return false;
+  if (site.eventDate && (typeof site.eventDate !== "string" || !Number.isFinite(Date.parse(site.eventDate)))) return false;
   for (const [key, value] of Object.entries(site)) {
     if (TEXT_KEYS.has(key)) {
       if (typeof value !== "string" || value.length > 2000) return false;
