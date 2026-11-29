@@ -7,9 +7,10 @@ The private dashboard is at `/admin.html`. Server-side access is restricted to D
 1. Cloudflare Pages must deploy this repository's `main` branch with project root `website` and build output `.`.
 2. Bind the correct D1 database to the Pages project as `DB`.
 3. Apply `migrations/0001_discord_auth.sql` if Discord auth tables are not already present.
-4. Apply `migrations/0002_admin_content.sql` to the same database. It creates the `site_content` table used for both products and site settings.
-5. Configure the Discord OAuth variables and secret from `DISCORD-AUTH-SETUP.md`.
-6. Deploy the latest `main` branch.
+4. Apply `migrations/0002_admin_content.sql` to the same database. It creates the `site_content` table used for products and site settings.
+5. Apply `migrations/0003_player_suggestions.sql` to the same database. It creates the player suggestion submission table.
+6. Configure the Discord OAuth variables and secret from `DISCORD-AUTH-SETUP.md`.
+7. Deploy the latest `main` branch.
 
 ## Sign in
 
@@ -49,3 +50,13 @@ No public R2 bucket or separate public bucket domain is required; the Pages Func
 ## Safety
 
 Never put Discord OAuth client secrets, PayPal secrets, or server delivery tokens in this panel or browser JavaScript. Keep secrets in Cloudflare environment secrets.
+
+
+## New community features
+
+- **Staff page:** `staff.html` displays the supplied Owner, Co-Owner, CEO and Manager roster.
+- **Events page:** `events.html` reads the event title, description, date/time and badge from the Website editor. Leave the date blank to show the no-event-announced state. Set an ISO date/time with timezone to activate the live countdown.
+- **Rank comparison:** `rank-comparison.html` compares the current LifeSteal and Survival rank products directly from the store catalogue.
+- **Player suggestions:** `suggestions.html` accepts player ideas and stores them as pending rows in D1. Apply migration 0003 before enabling submissions. A staff moderation/approval screen is not included in this first version.
+
+The event editor fields are under Website editor → Events and countdown. Example: `2026-12-20T18:00:00+05:45`.
