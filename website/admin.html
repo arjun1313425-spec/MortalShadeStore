@@ -25,6 +25,7 @@
       <nav class="admin-tabs" aria-label="Admin sections">
         <button class="active" data-panel="site" type="button">Website editor</button>
         <button data-panel="products" type="button">Store products</button>
+        <button data-panel="suggestions" type="button">Player suggestions</button>
         <button data-panel="guide" type="button">Help</button>
       </nav>
       <section class="admin-panel" id="panel-site">
@@ -42,6 +43,10 @@
         <label for="products-json">Product catalogue</label>
         <textarea id="products-json" spellcheck="false" rows="24" aria-describedby="editor-help"></textarea>
         <p class="editor-help" id="editor-help">Advanced editor: keep the JSON brackets, commas and quotation marks valid. Artwork uses the <code>art</code> field.</p>
+      </section>
+      <section class="admin-panel" id="panel-suggestions" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">COMMUNITY FEEDBACK</p><h2>Player suggestions</h2><p>Review player ideas and approve or reject submissions.</p></div><button class="admin-button secondary" id="reload-suggestions" type="button">Refresh list</button></div>
+        <div id="admin-suggestions-list" class="admin-suggestions-list"><p class="editor-help">Loading suggestions…</p></div>
       </section>
       <section class="admin-panel" id="panel-guide" hidden>
         <p class="eyebrow">HOW IT WORKS</p><h2>Publishing changes</h2>
