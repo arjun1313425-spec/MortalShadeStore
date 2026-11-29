@@ -60,3 +60,15 @@ Never put Discord OAuth client secrets, PayPal secrets, or server delivery token
 - **Player suggestions:** `suggestions.html` accepts player ideas and stores them as pending rows in D1. Apply migration 0003 before enabling submissions. Owners can review submissions in Admin → Player suggestions and mark each as approved, rejected or pending.
 
 The event editor fields are under Website editor → Events and countdown. Example: `2026-12-20T18:00:00+05:45`.
+
+
+## Public player suggestions board
+
+Apply migrations in order to the same Cloudflare D1 database bound as `DB`:
+
+1. `0001_discord_auth.sql`
+2. `0002_admin_content.sql`
+3. `0003_player_suggestions.sql`
+4. `0004_suggestion_reactions.sql`
+
+The public Suggestions page shows approved ideas. Visitors can submit new ideas for staff review and react to approved ideas with 👍, ❤️, or 🔥. Reactions use an anonymous, first-party browser cookie and are unique per browser, suggestion, and emoji; clearing cookies or switching browsers can create a new visitor identity. Public users cannot edit posts or add comments. Staff moderation remains in the admin panel.
