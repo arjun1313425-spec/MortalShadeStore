@@ -1544,6 +1544,8 @@ input,select,textarea{font-size:16px}
 
 
 /* MortalShade ambient particle atmosphere */
-.ms-particle-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
-body>*:not(.ms-particle-canvas){position:relative;z-index:1}
+/* Keep the canvas behind the page without changing positioning on page sections.
+   In particular, the intro overlay must remain fixed over the viewport. */
+body{isolation:isolate}
+.ms-particle-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.62}
 @media(prefers-reduced-motion:reduce){.ms-particle-canvas{display:none}}
