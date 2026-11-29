@@ -114,3 +114,6 @@ a:hover{color:#eadcff}
   .admin-card{margin:5vh 4px;padding:23px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+.admin-suggestions-list{display:grid;gap:13px}.admin-suggestion-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#171424}.admin-suggestion-card h3{margin:0 0 7px;font-size:15px}.admin-suggestion-card>p:not(.editor-help){color:#d3cbdc;font-size:13px;line-height:1.7;white-space:pre-wrap}.admin-suggestion-card .editor-toolbar{margin:12px 0 0;padding:0;border:0;background:transparent}
