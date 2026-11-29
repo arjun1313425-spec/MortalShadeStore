@@ -57,6 +57,6 @@ Never put Discord OAuth client secrets, PayPal secrets, or server delivery token
 - **Staff page:** `staff.html` displays the supplied Owner, Co-Owner, CEO and Manager roster.
 - **Events page:** `events.html` reads the event title, description, date/time and badge from the Website editor. Leave the date blank to show the no-event-announced state. Set an ISO date/time with timezone to activate the live countdown.
 - **Rank comparison:** `rank-comparison.html` compares the current LifeSteal and Survival rank products directly from the store catalogue.
-- **Player suggestions:** `suggestions.html` accepts player ideas and stores them as pending rows in D1. Apply migration 0003 before enabling submissions. A staff moderation/approval screen is not included in this first version.
+- **Player suggestions:** `suggestions.html` accepts player ideas and stores them as pending rows in D1. Apply migration 0003 before enabling submissions. Owners can review submissions in Admin → Player suggestions and mark each as approved, rejected or pending.
 
 The event editor fields are under Website editor → Events and countdown. Example: `2026-12-20T18:00:00+05:45`.
