@@ -35,6 +35,7 @@ const TEXT_KEYS = new Set([
   "serverIp", "bedrockPort", "heroNote", "gameHeading", "gameAccent", "gameIntro",
   "recentTitle", "recentAccent", "recentIntro", "faqTitle", "faqAccent", "faqIntro",
   "storeTitle", "storeAccent", "discordInvite", "footerNote",
+  "eventTitle", "eventDescription", "eventDate", "eventLabel",
   "gameSurvivalTitle", "gameSurvivalCopy", "gameSurvivalTag",
   "gameLifestealTitle", "gameLifestealCopy", "gameLifestealTag",
   "gameBedwarsTitle", "gameBedwarsCopy", "gameBedwarsTag",
