@@ -10,7 +10,7 @@ export async function onRequestGet({request,env}) {
   const visitorHash=await hash(visitor+"|mortalshade-reactions");
   try {
     const [items,totals,mine]=await Promise.all([
-      env.DB.prepare("SELECT id,player_name,title,category,details,created_at FROM player_suggestions WHERE status='approved' ORDER BY created_at DESC LIMIT 100").all(),
+      env.DB.prepare("SELECT id,player_name,title,category,details,created_at FROM player_suggestions WHERE status='approved' ORDER BY created_at DESC").all(),
       env.DB.prepare("SELECT suggestion_id,emoji,COUNT(*) AS total FROM suggestion_reactions GROUP BY suggestion_id,emoji").all(),
       env.DB.prepare("SELECT suggestion_id,emoji FROM suggestion_reactions WHERE visitor_hash=?").bind(visitorHash).all()
     ]);
