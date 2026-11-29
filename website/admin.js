@@ -124,6 +124,27 @@
     return site;
   }
 
+  async function loadSuggestions(){
+    const root=document.getElementById("admin-suggestions-list");if(!root)return;
+    root.textContent="Loading suggestions…";
+    try{
+      const response=await fetch("/api/admin/suggestions",{credentials:"same-origin",cache:"no-store"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Could not load suggestions");
+      root.replaceChildren();
+      if(!data.suggestions?.length){root.textContent="No player suggestions have been submitted yet.";return;}
+      data.suggestions.forEach(item=>{
+        const card=document.createElement("article");card.className="admin-suggestion-card";
+        const title=document.createElement("h3");title.textContent=item.title;
+        const meta=document.createElement("p");meta.className="editor-help";meta.textContent=item.player_name+" · "+item.category+" · "+new Date(item.created_at*1000).toLocaleString()+" · "+item.status;
+        const details=document.createElement("p");details.textContent=item.details;
+        const actions=document.createElement("div");actions.className="editor-toolbar";
+        for(const state of ["approved","rejected","pending"]){const b=document.createElement("button");b.type="button";b.className="admin-button "+(state==="rejected"?"danger":"secondary");b.textContent=state[0].toUpperCase()+state.slice(1);b.addEventListener("click",async()=>{b.disabled=true;try{const r=await fetch("/api/admin/suggestions",{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({id:item.id,status:state})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Update failed");meta.textContent=item.player_name+" · "+item.category+" · "+new Date(item.created_at*1000).toLocaleString()+" · "+state;}catch(e){meta.textContent=e.message;}finally{b.disabled=false;}});actions.append(b);}
+        card.append(title,meta,details,actions);root.append(card);
+      });
+    }catch(error){root.textContent=error.message||"Could not load suggestions";}
+  }
+
   async function loadAdmin(){
     try{
       const response=await fetch("/api/admin/config",{credentials:"same-origin",cache:"no-store"});const data=await response.json().catch(()=>({}));
@@ -159,8 +180,10 @@
 
   document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",()=>{
     document.querySelectorAll("[data-panel]").forEach(tab=>tab.classList.toggle("active",tab===button));
-    document.querySelectorAll(".admin-panel").forEach(panel=>{panel.hidden=panel.id!=="panel-"+button.dataset.panel;});
+    document.querySelectorAll(".admin-panel").forEach(panel=>{panel.hidden=panel.id!=="panel-"+button.dataset.panel;});if(button.dataset.panel==="suggestions")loadSuggestions();
   }));
+  const reloadSuggestions=document.getElementById("reload-suggestions");
+  if(reloadSuggestions)reloadSuggestions.addEventListener("click",loadSuggestions);
   if(saveButton)saveButton.addEventListener("click",saveProducts);
   if(reloadButton)reloadButton.addEventListener("click",loadAdmin);
   if(siteSaveButton)siteSaveButton.addEventListener("click",saveSite);
